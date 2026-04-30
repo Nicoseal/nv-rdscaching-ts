@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getStableData, getRealtimeData } from "@/src/server/data/orders";
+import { getCachedAnalytics } from "@/src/server/services/cache";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -9,9 +9,5 @@ export async function GET(req: NextRequest) {
 
   if (!storeId) return NextResponse.json({ error: "Missing storeId" }, { status: 400 });
 
-  const [stable, realtime] = await Promise.all([
-    getStableData({ storeId, dateFrom, dateTo }),
-    getRealtimeData({ storeId, dateFrom, dateTo }),
-  ]);
-  return NextResponse.json({ ...stable, ...realtime, computedAt: new Date() });
+  return NextResponse.json(await getCachedAnalytics({ storeId, dateFrom, dateTo }));
 }
